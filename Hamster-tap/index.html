@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Hamster Tap</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  text-align: center;
+}
+#hamster {
+  font-size: 110px;
+  cursor: pointer;
+  margin: 20px;
+}
+.box {
+  background: #fff;
+  margin: 10px auto;
+  padding: 15px;
+  width: 280px;
+  border-radius: 10px;
+}
+button, input {
+  padding: 8px;
+  font-size: 16px;
+  margin-top: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>🐹 Hamster Tap</h1>
+
+<div class="box">
+💰 Валюта: <b id="coins">0</b><br>
+⚡ Рівень: <b id="level">1</b><br>
+🤖 Автотап: <b id="auto">0</b>/сек<br>
+👥 Реферали: <b id="refs">0</b>
+</div>
+
+<div id="hamster">🐹</div>
+
+<div class="box">
+<button onclick="upgrade()">⬆️ Прокачати (ціна <span id="upCost">10</span>)</button><br><br>
+<button onclick="buyAuto()">🤖 Купити автотап (ціна <span id="autoCost">50</span>)</button>
+</div>
+
+<div class="box">
+🎁 Промокод:<br>
+<input id="promo" placeholder="Введи код">
+<button onclick="usePromo()">OK</button>
+<p id="promoMsg"></p>
+</div>
+
+<div class="box">
+🔗 Реферальна система<br>
+<button onclick="addRef()">+1 реферал</button>
+</div>
+
+<script>
+let coins = Number(localStorage.getItem("coins")) || 0;
+let level = Number(localStorage.getItem("level")) || 1;
+let auto = Number(localStorage.getItem("auto")) || 0;
+let refs = Number(localStorage.getItem("refs")) || 0;
+let promoUsed = localStorage.getItem("promoUsed") === "yes";
+
+function upCost() { return level * 10; }
+function autoCost() { return (auto + 1) * 50; }
+
+function save() {
+  localStorage.setItem("coins", coins);
+  localStorage.setItem("level", level);
+  localStorage.setItem("auto", auto);
+  localStorage.setItem("refs", refs);
+  localStorage.setItem("promoUsed", promoUsed ? "yes" : "no");
+}
+
+function render() {
+  coinsEl.innerText = coins;
+  levelEl.innerText = level;
+  autoEl.innerText = auto;
+  refsEl.innerText = refs;
+  upCostEl.innerText = upCost();
+  autoCostEl.innerText = autoCost();
+}
+
+hamster.onclick = () => {
+  coins += level;
+  save(); render();
+};
+
+function upgrade() {
+  if (coins >= upCost()) {
+    coins -= upCost();
+    level++;
+    save(); render();
+  }
+}
+
+function buyAuto() {
+  if (coins >= autoCost()) {
+    coins -= autoCost();
+    auto++;
+    save(); render();
+  }
+}
+
+setInterval(() => {
+  coins += auto;
+  save(); render();
+}, 1000);
+
+function usePromo() {
+  if (promoUsed) {
+    promoMsg.innerText = "❌ Код уже використаний";
+    return;
+  }
+  if (promo.value === "MeryCrismes2026") {
+    coins += 500;
+    promoUsed = true;
+    promoMsg.innerText = "✅ +500 монет!";
+    save(); render();
+  } else {
+    promoMsg.innerText = "❌ Невірний код";
+  }
+}
+
+function addRef() {
+  refs++;
+  coins += 100;
+  save(); render();
+}
+
+const coinsEl = document.getElementById("coins");
+const levelEl = document.getElementById("level");
+const autoEl = document.getElementById("auto");
+const refsEl = document.getElementById("refs");
+const upCostEl = document.getElementById("upCost");
+const autoCostEl = document.getElementById("autoCost");
+const hamster = document.getElementById("hamster");
+const promo = document.getElementById("promo");
+const promoMsg = document.getElementById("promoMsg");
+
+render();
+</script>
+
+</body>
+</html>
